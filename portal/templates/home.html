@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Job Portal</title>
+    <style>
+        /* Body & Font */
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f6f8;
+        }
+
+        /* Header */
+        header {
+            background-color: #667eea;
+            color: white;
+            padding: 20px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        header h2 {
+            margin: 0;
+        }
+
+        header .nav-links a {
+            margin-left: 15px;
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+            padding: 8px 15px;
+            border-radius: 5px;
+            transition: background 0.3s;
+        }
+
+        header .nav-links a:hover {
+            background-color: #5a67d8;
+        }
+
+        /* Container */
+        .container {
+            max-width: 900px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        /* Job Card */
+        .job-card {
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            padding: 20px;
+            margin-bottom: 20px;
+            transition: transform 0.2s;
+        }
+
+        .job-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .job-card h3 {
+            margin-top: 0;
+            color: #333;
+        }
+
+        .job-card p {
+            color: #555;
+            line-height: 1.5;
+        }
+
+        .job-card .apply-btn {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 10px 20px;
+            background-color: #667eea;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            transition: background 0.3s;
+        }
+
+        .job-card .apply-btn:hover {
+            background-color: #5a67d8;
+        }
+
+        /* Separator */
+        hr {
+            border: none;
+            border-top: 1px solid #ddd;
+            margin: 20px 0;
+        }
+
+    </style>
+</head>
+<body>
+
+<header>
+    <h2>Job Portal</h2>
+    <form method="GET" action="" style="display:flex; gap:8px;">
+        <input type="text" name="q" placeholder="Search jobs..."
+               value="{{ request.GET.q }}"
+               style="padding:8px 12px; border-radius:5px; border:none; outline:none;">
+        <button type="submit"
+                style="background:white; color:#667eea; border:none; padding:8px 15px; border-radius:5px; font-weight:bold; cursor:pointer;">
+            Search
+        </button>
+    </form>
+    <div class="nav-links">
+        {% if user.is_authenticated %}
+            <a href="{% url 'post_job' %}">Post Job</a>
+            <a href="{% url 'logout' %}">Logout</a>
+        {% else %}
+            <a href="{% url 'login' %}">Login</a>
+            <a href="{% url 'register' %}">Register</a>
+        {% endif %}
+    </div>
+</header>
+
+<div class="container">
+    {% for job in jobs %}
+        <div class="job-card">
+            <h3>{{ job.title }} - {{ job.company }}</h3>
+            <p><strong>Required Skills:</strong> {{ job.skills }}</p>
+            <p><strong>Location:</strong> {{ job.location }} </p>
+            <p><strong>Job Description:</strong> {{ job.description }}</p>
+
+            {% if user.is_authenticated %}
+                <a href="{% url 'apply_job' job.id %}" class="apply-btn">Apply</a>
+            {% else %}
+                <a href="{% url 'login' %}" class="apply-btn">Login to Apply</a>
+            {% endif %}
+        </div>
+    {% empty %}
+        <p>No jobs available currently.</p>
+    {% endfor %}
+</div>
+
+</body>
+</html>
