@@ -6,7 +6,7 @@ from django.db.models import Q
 
 
 # Home page - list all jobs
-def home(request):
+def index(request):
     query = request.GET.get('q', '').strip()
     jobs = Job.objects.all()
 
@@ -18,7 +18,7 @@ def home(request):
             Q(location__icontains=query)
         ).distinct()
 
-    return render(request, 'home.html', {
+    return render(request, 'index.html', {
         'jobs': jobs,
         'query': query
     })
@@ -69,6 +69,9 @@ def post_job(request):
 
 
 # Apply for a job - shows a form and saves application
+from django.shortcuts import render, get_object_or_404
+from .models import Job, Application
+
 def apply_job(request, job_id):
     job = get_object_or_404(Job, id=job_id)
 
@@ -76,12 +79,12 @@ def apply_job(request, job_id):
         Application.objects.create(
             job=job,
             applicant=request.user,
-            name=request.POST['name'],
-            email=request.POST['email'],
-            phone=request.POST['phone'],
-            college=request.POST['college'],
-            skills=request.POST['skills'],
-            experience=request.POST['experience'],
+            name=request.POST.get('name', ''),
+            email=request.POST.get('email', ''),
+            phone=request.POST.get('phone', ''),
+            college=request.POST.get('college', ''),
+            skills=request.POST.get('skills', ''),
+            experience=int(request.POST.get('experience', 0)),
             resume=request.FILES['resume'],
             cover_letter=request.POST.get('cover_letter', '')
         )
